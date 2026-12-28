@@ -4,8 +4,12 @@ Read-only MCP server (stdio) for [MyWay.be](https://www.myway.be), D'Ieteren's
 used-car platform (VW, Audi, Skoda, Cupra, Seat and other makes sold by its
 dealer network). It talks to the same GraphQL API the MyWay website uses.
 
-[![ci](https://github.com/gjoris/myway-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/gjoris/myway-mcp/actions/workflows/ci.yml)
-[![live API check](https://github.com/gjoris/myway-mcp/actions/workflows/live-check.yml/badge.svg)](https://github.com/gjoris/myway-mcp/actions/workflows/live-check.yml)
+[![ci](https://github.com/gjoris/myway-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gjoris/myway-mcp/actions/workflows/ci.yml?query=branch%3Amain)
+[![live API check](https://github.com/gjoris/myway-mcp/actions/workflows/live-check.yml/badge.svg?branch=main)](https://github.com/gjoris/myway-mcp/actions/workflows/live-check.yml?query=branch%3Amain)
+[![coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](scripts/coverage.sh)
+[![release](https://img.shields.io/github/v/release/gjoris/myway-mcp)](https://github.com/gjoris/myway-mcp/releases/latest)
+[![Go version](https://img.shields.io/github/go-mod/go-version/gjoris/myway-mcp)](go.mod)
+[![license](https://img.shields.io/github/license/gjoris/myway-mcp)](LICENSE)
 
 Not affiliated with D'Ieteren or MyWay. Use it for personal searches and keep
 the built-in throttle.
