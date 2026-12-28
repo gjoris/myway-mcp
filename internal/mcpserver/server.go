@@ -9,8 +9,9 @@ import (
 	"github.com/gjoris/myway-mcp/internal/myway"
 )
 
-// Version is the server version reported to clients.
-const Version = "0.1.0"
+// Version is the server version reported to clients. Release builds set it
+// with -ldflags "-X github.com/gjoris/myway-mcp/internal/mcpserver.Version=1.2.3".
+var Version = "dev"
 
 // New builds the MCP server with all MyWay tools registered.
 func New(svc *myway.Service) *mcp.Server {
