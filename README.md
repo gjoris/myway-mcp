@@ -1,0 +1,87 @@
+# myway-mcp
+
+Read-only MCP server (stdio) for [MyWay.be](https://www.myway.be), D'Ieteren's
+used-car platform (VW, Audi, Skoda, Cupra, Seat and other makes sold by its
+dealer network). It talks to the same GraphQL API the MyWay website uses.
+
+## Tools
+
+| Tool | What it does |
+|------|--------------|
+| `search_cars` | Filters: `make`, `model`, `fuel`, `price_min`/`price_max`, `year_min`, `mileage_max`, `postcode` + `radius_km` (default 50, max 310), `exclude_reserved`, `sort` (`price`, `-price`, `mileage`, `year`, `-year`, `distance`), `max_results` (default 100, max 1000). Returns per car: id, URL, title, version, price, km, first registration, battery kWh (site field, else parsed from the version text), WLTP range, power, reserved flag, `availability` date, dealer, municipality, straight-line `distance_km` and `warranty_years`. Sold cars are always dropped. |
+| `get_car` | By id or listing URL: full equipment list, `heat_pump` / `tow_hitch` / `camera_360` flags (with the source of the match), battery (capacity, state of health, certificate URL), `warranty_years`, `extra_warranty` labels, Car-Pass link, dealer contact, first images and the seller comment. |
+| `list_dealers` | All ±282 dealership entries with address, municipality, coordinates and stock count; optional name/municipality filter and distance from a postcode. |
+
+Fuel keys: `electric`, `gasoline`, `diesel`, `hybrid_gasoline`, `hybrid_diesel`
+(aliases such as `elektrisch`, `ev`, `benzine` work too).
+
+## Install
+
+```bash
+go build -o ~/go/bin/myway-mcp ./cmd/myway-mcp
+claude mcp add --scope user myway -- ~/go/bin/myway-mcp
+```
+
+Optional environment variables:
+
+- `MYWAY_LANG` — `nl` (default) or `fr`; language of URLs and equipment text.
+- `MYWAY_MIN_INTERVAL` — minimum time between API requests (default `1.1s`, at least `1s`).
+- `MYWAY_CACHE_TTL` — response cache lifetime (default `10m`).
+
+## Behaviour
+
+- Requests are serialised with at least 1 s between them and cached in memory
+  for 10 minutes. A 50 km EV search around one postcode takes about 6 requests.
+- A plain browser User-Agent is sent; no personal data, no cookies, no login.
+- Responses are size-limited and decoded as JSON into fixed structs; nothing
+  from the site is executed. Seller comments and equipment text are dealer
+  input and should be treated as untrusted.
+
+## Tests
+
+```bash
+go test ./...                                   # offline, against a fake API
+MYWAY_LIVE=1 go test -run TestLiveStdio -v .    # real API over stdio
+```
+
+The live test checks the API's shape: EVs nationally and within 50 km of
+1000 Brussel, complete fields and distances, the ID.Polo model refinement,
+`get_car` equipment and the dealer list. Set `MYWAY_STRICT_STOCK=1` to also
+require several VW ID.3s and ID.Polos at D'Ieteren Mobility Center
+Aarschot/Boortmeerbeek (stock changes, so this is off by default).
+
+The [live API check](.github/workflows/live-check.yml) workflow runs this
+test every Monday, on demand and on pull requests that touch the queries.
+When a scheduled or manual run fails, it opens an `api-check` issue, or adds
+a comment to the one that is already open.
+
+## Fragile parts
+
+- **Undocumented API.** The GraphQL queries were copied from the frontend
+  JavaScript (query names `Vehicles` → `vehiclesV3`, `Vehicle`, `Dealerships`,
+  `VehiclesFilter` and the anonymous `cities` lookup) on 2026-12-28.
+  Introspection is disabled, so a frontend release can rename or remove fields
+  without notice. Errors then surface as "GraphQL error (the site's schema may
+  have changed)". Fix by re-reading the queries from the site's JS bundles.
+- **Radius filter format.** `zipRadius` is `cityId|radiusKm|postcode|name`,
+  with the city id from the `cities` query. The site offers 10–310 km.
+- **Model filter is per family.** The API filters on model families: `polo`
+  includes both the petrol Polo and the ID.Polo. Exact models are refined
+  client-side on the model name, which needs all pages of that family.
+- **Distance** is computed here (haversine between the postcode's and the
+  dealer's coordinates); the site's own inclusion rule may differ slightly.
+- **Flags are heuristics.** There is no heat-pump equipment key; `heat_pump`
+  is found only in version, comment or equipment text. `not mentioned` does
+  not mean absent. `TOWBAR PREPARATION` is reported as `prepared`, not `yes`.
+- **`battery_kwh` in search** is often parsed from the version text (gross
+  capacity); `get_car` has the dealer-entered battery data when present.
+- **`availability`** is an undocumented date field (expected availability).
+- **Warranty.** `warranty_years` is the API's `warranty` number; the site
+  renders it as "N jaar garantie" (checked in the frontend code on
+  2026-12-28; values seen: 1–7). Extended-warranty labels (`act-Ny-warranty`,
+  `2y-we-care-extended-warranty`) are listed separately in `extra_warranty`.
+  They are not part of `warranty_years`: a car labelled "3 jaar extra
+  garantie" can have `warranty_years` 2. Whether the extra years come on top
+  of the base warranty is not stated in the API.
+- The site's free-text `search` parameter currently errors server-side and is
+  not used.
