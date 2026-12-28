@@ -80,13 +80,10 @@ type gqlResponse struct {
 
 // Query runs a GraphQL query and decodes the "data" object into out.
 func (c *Client) Query(ctx context.Context, query string, vars map[string]any, out any) error {
-	body, err := json.Marshal(gqlRequest{Query: query, Variables: vars})
+	body, key, err := c.encode(query, vars)
 	if err != nil {
 		return err
 	}
-	sum := sha256.Sum256(append([]byte(c.Language+"\x00"), body...))
-	key := hex.EncodeToString(sum[:])
-
 	if data, ok := c.cached(key); ok {
 		return json.Unmarshal(data, out)
 	}
@@ -96,6 +93,16 @@ func (c *Client) Query(ctx context.Context, query string, vars map[string]any, o
 	}
 	c.store(key, data)
 	return json.Unmarshal(data, out)
+}
+
+// encode builds the request body and its cache key (language + body).
+func (c *Client) encode(query string, vars map[string]any) (body []byte, key string, err error) {
+	body, err = json.Marshal(gqlRequest{Query: query, Variables: vars})
+	if err != nil {
+		return nil, "", err
+	}
+	sum := sha256.Sum256(append([]byte(c.Language+"\x00"), body...))
+	return body, hex.EncodeToString(sum[:]), nil
 }
 
 func (c *Client) cached(key string) (json.RawMessage, bool) {
