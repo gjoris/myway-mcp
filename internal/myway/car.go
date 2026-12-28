@@ -18,8 +18,9 @@ type CarParams struct {
 // Flag reports whether a feature was found and where.
 type Flag struct {
 	Present bool   `json:"present"`
-	Status  string `json:"status"` // "yes", "prepared", "not mentioned"
+	Status  string `json:"status"` // "yes", "standard", "prepared", "no", "not mentioned"
 	Source  string `json:"source,omitempty"`
+	Note    string `json:"note,omitempty"`
 }
 
 // ExtraWarranty is an extended-warranty label such as "2 jaar weCare
@@ -272,18 +273,23 @@ func (s *Service) Car(ctx context.Context, p CarParams) (*CarDetails, error) {
 		}
 	}
 
-	d.HeatPump, d.TowHitch, d.Camera360 = detectFlags(d.Version, d.SellerComment, d.Equipment)
+	year := 0
+	if v.FirstRegistrationYear != nil {
+		year = *v.FirstRegistrationYear
+	}
+	d.HeatPump = heatPumpFlag(v.Make, v.Model, year, d.Version, d.SellerComment, d.Equipment)
+	d.TowHitch, d.Camera360 = detectFlags(d.Version, d.SellerComment, d.Equipment)
 	return d, nil
 }
 
 var (
-	heatPumpRe = regexp.MustCompile(`(?i)warmtepomp|heat[\s-]?pump|w[äa]rmepumpe|pompe\s+[àa]\s+chaleur`)
-	towRe      = regexp.MustCompile(`(?i)trekhaak|tow\s?bar|tow\s?hook|trailer\s+hitch|attache[\s-]remorque|crochet\s+d'attelage|anh[äa]ngerkupplung`)
-	cam360Re   = regexp.MustCompile(`(?i)360\s*°?\s*(graden\s*)?(camera|caméra|view|zicht)|area\s*view|surround\s*view|top\s*view`)
+	towRe    = regexp.MustCompile(`(?i)trekhaak|tow\s?bar|tow\s?hook|trailer\s+hitch|attache[\s-]remorque|crochet\s+d'attelage|anh[äa]ngerkupplung`)
+	cam360Re = regexp.MustCompile(`(?i)360\s*°?\s*(graden\s*)?(camera|caméra|view|zicht)|area\s*view|surround\s*view|top\s*view`)
 )
 
-func detectFlags(version, comment string, eq []Equipment) (heat, tow, cam Flag) {
-	heat = Flag{Status: "not mentioned"}
+// detectFlags derives the tow-hitch and 360° camera flags from equipment
+// keys and text; heatPumpFlag handles the heat pump.
+func detectFlags(version, comment string, eq []Equipment) (tow, cam Flag) {
 	tow = Flag{Status: "not mentioned"}
 	cam = Flag{Status: "not mentioned"}
 
@@ -297,9 +303,6 @@ func detectFlags(version, comment string, eq []Equipment) (heat, tow, cam Flag) 
 		case k == "360° CAMERA" || strings.HasPrefix(k, "360"):
 			cam = Flag{Present: true, Status: "yes", Source: "equipment: " + e.Value}
 		}
-		if !heat.Present && (heatPumpRe.MatchString(e.Key) || heatPumpRe.MatchString(e.Value)) {
-			heat = Flag{Present: true, Status: "yes", Source: "equipment: " + e.Value}
-		}
 		if !tow.Present && towRe.MatchString(e.Key+" "+e.Value) && k != "TOWBAR PREPARATION" {
 			tow = Flag{Present: true, Status: "yes", Source: "equipment: " + e.Value}
 		}
@@ -308,9 +311,6 @@ func detectFlags(version, comment string, eq []Equipment) (heat, tow, cam Flag) 
 		}
 	}
 	for _, t := range []struct{ name, text string }{{"version", version}, {"seller comment", comment}} {
-		if !heat.Present && heatPumpRe.MatchString(t.text) {
-			heat = Flag{Present: true, Status: "yes", Source: t.name + " text"}
-		}
 		if !tow.Present && towRe.MatchString(t.text) {
 			tow = Flag{Present: true, Status: "yes", Source: t.name + " text"}
 		}
