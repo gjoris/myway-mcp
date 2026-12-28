@@ -257,3 +257,27 @@ func TestSearchScanCap(t *testing.T) {
 		t.Errorf("scan cap should set truncated and a note: %+v", res)
 	}
 }
+
+func TestDetectFlagsFromText(t *testing.T) {
+	tow, cam := detectFlags("", "", []Equipment{{Key: "EXTRA", Value: "Afneembare trekhaak"}, {Key: "EXTRA", Value: "Area View"}})
+	if !tow.Present || !cam.Present || tow.Source != "equipment: Afneembare trekhaak" {
+		t.Errorf("equipment text: %+v %+v", tow, cam)
+	}
+	tow, cam = detectFlags("Pro 360 camera", "Met trekhaak", nil)
+	if tow.Source != "seller comment text" || cam.Source != "version text" {
+		t.Errorf("version/comment text: %+v %+v", tow, cam)
+	}
+}
+
+func TestDecodeMaybeString(t *testing.T) {
+	var out []string
+	for raw, want := range map[string]int{`null`: 0, `""`: 0, `"[\"a\"]"`: 1, `["a","b"]`: 2} {
+		out = nil
+		if err := decodeMaybeString(json.RawMessage(raw), &out); err != nil || len(out) != want {
+			t.Errorf("%s: %v, %v", raw, out, err)
+		}
+	}
+	if err := decodeMaybeString(json.RawMessage(`"not json"`), &out); err == nil {
+		t.Error("a string without JSON inside should fail")
+	}
+}
