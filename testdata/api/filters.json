@@ -1,0 +1,17 @@
+{
+  "makes": [
+    {"key": "", "description": ""},
+    {"key": "volkswagen", "description": "Volkswagen"},
+    {"key": "skoda", "description": "Skoda"},
+    {"key": "bmw", "description": "BMW"}
+  ],
+  "models": [
+    {"key": "", "makeKey": "volkswagen", "description": ""},
+    {"key": "polo", "makeKey": "volkswagen", "description": "POLO"},
+    {"key": "id.3", "makeKey": "volkswagen", "description": "ID.3"},
+    {"key": "id", "makeKey": "volkswagen", "description": "ID"},
+    {"key": "enyaq", "makeKey": "skoda", "description": "ENYAQ"},
+    {"key": "i4", "makeKey": "bmw", "description": "I4"}
+  ],
+  "fuelTypes": []
+}
