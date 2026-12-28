@@ -670,15 +670,12 @@ func decodeMaybeString(raw json.RawMessage, out any) error {
 	if len(raw) == 0 || string(raw) == "null" {
 		return nil
 	}
-	if raw[0] == '"' {
-		var s string
-		if err := json.Unmarshal(raw, &s); err != nil {
-			return err
-		}
-		if strings.TrimSpace(s) == "" {
-			return nil
-		}
-		return json.Unmarshal([]byte(s), out)
+	var s string
+	if json.Unmarshal(raw, &s) != nil { // not a string: decode it directly
+		return json.Unmarshal(raw, out)
 	}
-	return json.Unmarshal(raw, out)
+	if strings.TrimSpace(s) == "" {
+		return nil
+	}
+	return json.Unmarshal([]byte(s), out)
 }
