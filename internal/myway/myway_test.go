@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -205,5 +206,58 @@ func TestGraphQLErrorAndThrottle(t *testing.T) {
 	_ = c.Query(context.Background(), "{ unknown }", nil, &out)
 	if time.Since(start) < 150*time.Millisecond {
 		t.Error("throttle not applied")
+	}
+}
+
+func TestQueryMatches(t *testing.T) {
+	n := vehicleNode{Make: "VOLKSWAGEN", Model: "ID.3", Version: "77 kWh Pro S 5pl.", Dealer: dealerRef{Name: "D'Ieteren Mobility Center Boortmeerbeek", City: "Boortmeerbeek"}}
+	for _, q := range []string{"pro s", "ID3", "id.3 77kwh", "boortmeerbeek", "VOLKSWAGEN pro"} {
+		if !queryMatches(queryTokens(q), n) {
+			t.Errorf("%q should match", q)
+		}
+	}
+	for _, q := range []string{"gtx", "id.3 aarschot"} {
+		if queryMatches(queryTokens(q), n) {
+			t.Errorf("%q should not match", q)
+		}
+	}
+	if len(queryTokens("  ")) != 0 {
+		t.Error("blank query should have no tokens")
+	}
+}
+
+func TestSearchQuery(t *testing.T) {
+	var hits int32
+	srv := fakeAPI(t, &hits)
+	defer srv.Close()
+	res, err := testService(srv.URL).Search(context.Background(), SearchParams{Make: "volkswagen", Model: "ID.Polo", Fuel: "electric", Postcode: "1000", Query: "life"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Returned != 1 || res.Cars[0].ID != "a" || res.TotalMatchingOnSite != 1 {
+		t.Fatalf("res = %+v", res)
+	}
+	res, err = testService(srv.URL).Search(context.Background(), SearchParams{Make: "volkswagen", Model: "ID.Polo", Fuel: "electric", Postcode: "1000", Query: "gtx"})
+	if err != nil || res.Returned != 0 {
+		t.Fatalf("res = %+v, %v", res, err)
+	}
+}
+
+func TestSearchScanCap(t *testing.T) {
+	var calls int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n := atomic.AddInt32(&calls, 1)
+		io.WriteString(w, `{"data":{"vehiclesV3":{"totalCount":99999,"edges":[{"node":{"reference":"r`+strconv.Itoa(int(n))+`","model":"X","version":"other","dealer":{"name":"D"}}}],"pageInfo":{"hasNextPage":true,"endCursor":"c`+strconv.Itoa(int(n))+`"}}}}`)
+	}))
+	defer srv.Close()
+	res, err := testService(srv.URL).Search(context.Background(), SearchParams{Query: "nomatch"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if int(atomic.LoadInt32(&calls)) != maxScanPages {
+		t.Errorf("scanned %d pages, want %d", calls, maxScanPages)
+	}
+	if !res.Truncated || len(res.Notes) == 0 {
+		t.Errorf("scan cap should set truncated and a note: %+v", res)
 	}
 }

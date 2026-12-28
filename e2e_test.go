@@ -107,6 +107,18 @@ func TestLiveStdio(t *testing.T) {
 		t.Errorf("expected several ID.Polo and ID.3 at Aarschot/Boortmeerbeek, got %v", counts)
 	}
 
+	// Client-side free-text query.
+	var q searchOut
+	call("search_cars", map[string]any{"fuel": "electric", "make": "Volkswagen", "query": "id3", "max_results": 50}, &q)
+	if len(q.Cars) == 0 {
+		t.Error("query \"id3\" found no Volkswagen EVs")
+	}
+	for _, c := range q.Cars {
+		if !strings.Contains(c.Title, "ID.3") {
+			t.Errorf("query id3 returned %q", c.Title)
+		}
+	}
+
 	// Model refinement within a family (ID.Polo lives in family "polo").
 	var polo searchOut
 	call("search_cars", map[string]any{"make": "Volkswagen", "model": "ID.Polo", "max_results": 50}, &polo)

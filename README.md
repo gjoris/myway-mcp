@@ -8,7 +8,7 @@ dealer network). It talks to the same GraphQL API the MyWay website uses.
 
 | Tool | What it does |
 |------|--------------|
-| `search_cars` | Filters: `make`, `model`, `fuel`, `price_min`/`price_max`, `year_min`, `mileage_max`, `postcode` + `radius_km` (default 50, max 310), `exclude_reserved`, `sort` (`price`, `-price`, `mileage`, `year`, `-year`, `distance`), `max_results` (default 100, max 1000). Returns per car: id, URL, title, version, price, km, first registration, battery kWh (site field, else parsed from the version text), WLTP range, power, reserved flag, `availability` date, dealer, municipality, straight-line `distance_km` and `warranty_years`. Sold cars are always dropped. |
+| `search_cars` | Filters: `make`, `model`, `fuel`, `price_min`/`price_max`, `year_min`, `mileage_max`, `postcode` + `radius_km` (default 50, max 310), `query` (free text, see below), `exclude_reserved`, `sort` (`price`, `-price`, `mileage`, `year`, `-year`, `distance`), `max_results` (default 100, max 1000). Returns per car: id, URL, title, version, price, km, first registration, battery kWh (site field, else parsed from the version text), WLTP range, power, reserved flag, `availability` date, dealer, municipality, straight-line `distance_km` and `warranty_years`. Sold cars are always dropped. |
 | `get_car` | By id or listing URL: full equipment list, `heat_pump` / `tow_hitch` / `camera_360` flags (with the source of the match), battery (capacity, state of health, certificate URL), `warranty_years`, `extra_warranty` labels, Car-Pass link, dealer contact, first images and the seller comment. |
 | `list_dealers` | All ±282 dealership entries with address, municipality, coordinates and stock count; optional name/municipality filter and distance from a postcode. |
 
@@ -83,5 +83,9 @@ a comment to the one that is already open.
   They are not part of `warranty_years`: a car labelled "3 jaar extra
   garantie" can have `warranty_years` 2. Whether the extra years come on top
   of the base warranty is not stated in the API.
-- The site's free-text `search` parameter currently errors server-side and is
-  not used.
+- **Free text.** The site's own `search` parameter errors server-side
+  (Algolia, 2026-12-28), so `query` is matched here against make, model,
+  version, dealer and municipality only; seller comments and equipment are
+  not searched. Client-side filters (`query`, an exact model, `sort=distance`)
+  scan at most 3,000 cars (30 requests, about 35 s); beyond that the result
+  is marked `truncated` with a note. Add filters to stay below it.

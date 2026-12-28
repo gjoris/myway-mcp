@@ -16,7 +16,10 @@ const (
 	pageSize          = 100
 	defaultMaxResults = 100
 	hardMaxResults    = 1000
-	maxRadiusKm       = 310 // largest radius offered by the site
+	// maxScanPages bounds client-side filtering (model refinement, query,
+	// distance sort): 30 pages of 100 cars, about 35 s at the throttle.
+	maxScanPages = 30
+	maxRadiusKm  = 310 // largest radius offered by the site
 )
 
 // Service implements the tool logic on top of Client.
@@ -37,6 +40,7 @@ type SearchParams struct {
 	MileageMax      int     `json:"mileage_max,omitempty" jsonschema:"maximum mileage in km"`
 	Postcode        string  `json:"postcode,omitempty" jsonschema:"Belgian postcode to search around, e.g. 1000"`
 	RadiusKm        int     `json:"radius_km,omitempty" jsonschema:"search radius around postcode in km (default 50, max 310)"`
+	Query           string  `json:"query,omitempty" jsonschema:"free text matched client-side against make, model, version, dealer and municipality; every word must match (e.g. 'GTX', 'Pro S', 'Boortmeerbeek'). Seller comments and equipment are not searched. Combine with other filters to keep it fast."`
 	ExcludeReserved bool    `json:"exclude_reserved,omitempty" jsonschema:"drop cars that are already reserved"`
 	Sort            string  `json:"sort,omitempty" jsonschema:"price (default) | -price | mileage | year | -year | distance"`
 	MaxResults      int     `json:"max_results,omitempty" jsonschema:"maximum number of cars to return (default 100, max 1000)"`
@@ -232,12 +236,24 @@ func (s *Service) Search(ctx context.Context, p SearchParams) (*SearchResult, er
 	if limit > hardMaxResults {
 		limit = hardMaxResults
 	}
-	// When sorting by distance or refining on model, all pages are needed
-	// before truncating.
-	needAll := p.Sort == "distance" || modelWant != ""
+	// The site's own free-text search fails server-side (Algolia error,
+	// 2026-12-28), so the query is applied here.
+	tokens := queryTokens(p.Query)
+	// Client-side filtering or a distance sort needs all pages before
+	// truncating.
+	needAll := p.Sort == "distance" || modelWant != "" || len(tokens) > 0
+	maxPages := hardMaxResults/pageSize + 1
+	if needAll {
+		maxPages = maxScanPages
+	}
 
 	var after *string
-	for page := 0; page < hardMaxResults/pageSize+1; page++ {
+	for page := 0; ; page++ {
+		if page == maxPages {
+			res.Truncated = true
+			res.Notes = append(res.Notes, fmt.Sprintf("stopped after scanning %d cars; add filters (fuel, make, postcode, price) to cover all matches", page*pageSize))
+			break
+		}
 		if after != nil {
 			vars["after"] = *after
 		}
@@ -255,6 +271,9 @@ func (s *Service) Search(ctx context.Context, p SearchParams) (*SearchResult, er
 			if modelWant != "" && !modelMatches(modelWant, n) {
 				continue
 			}
+			if len(tokens) > 0 && !queryMatches(tokens, n) {
+				continue
+			}
 			res.Cars = append(res.Cars, summarize(n, res.Origin))
 		}
 		if !v.PageInfo.HasNextPage || v.PageInfo.EndCursor == nil {
@@ -266,8 +285,8 @@ func (s *Service) Search(ctx context.Context, p SearchParams) (*SearchResult, er
 		}
 		after = v.PageInfo.EndCursor
 	}
-	if modelWant != "" {
-		res.TotalMatchingOnSite = len(res.Cars) // site count is for the whole family
+	if modelWant != "" || len(tokens) > 0 {
+		res.TotalMatchingOnSite = len(res.Cars) // the site count ignores client-side filters
 	}
 
 	if p.Sort == "distance" {
@@ -461,6 +480,24 @@ func (s *Service) resolveMakeModel(ctx context.Context, makeIn, modelIn string) 
 func modelMatches(want string, n vehicleNode) bool {
 	return norm(n.ModelKey) == want || norm(n.Model) == want ||
 		strings.Contains(norm(n.Model), want) || strings.Contains(norm(n.Model+n.Version), want)
+}
+
+// queryTokens splits a free-text query into lower-case words.
+func queryTokens(q string) []string {
+	return strings.Fields(strings.ToLower(q))
+}
+
+// queryMatches reports whether every token occurs in the car's make, model,
+// version, dealer or municipality; punctuation is ignored ("id3" = "ID.3").
+func queryMatches(tokens []string, n vehicleNode) bool {
+	hay := strings.ToLower(strings.Join([]string{n.Make, n.Model, n.Version, n.Dealer.Name, n.Dealer.City}, " "))
+	flat := norm(hay)
+	for _, t := range tokens {
+		if !strings.Contains(hay, t) && (norm(t) == "" || !strings.Contains(flat, norm(t))) {
+			return false
+		}
+	}
+	return true
 }
 
 // ---------- postcode ----------
