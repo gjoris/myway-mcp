@@ -70,9 +70,17 @@ a comment to the one that is already open.
   client-side on the model name, which needs all pages of that family.
 - **Distance** is computed here (haversine between the postcode's and the
   dealer's coordinates); the site's own inclusion rule may differ slightly.
-- **Flags are heuristics.** There is no heat-pump equipment key; `heat_pump`
-  is found only in version, comment or equipment text. `not mentioned` does
-  not mean absent. `TOWBAR PREPARATION` is reported as `prepared`, not `yes`.
+- **Flags are heuristics.** MyWay has no heat-pump equipment key. `heat_pump`
+  comes from listing text first (equipment, version, seller comment; a
+  negation such as "zonder warmtepomp" gives `no`), then from a model table:
+  `standard` for Audi Q6/SQ6 e-tron (2024+), Q8/SQ8 e-tron (2023+), e-tron
+  (2020–2022), e-tron GT (2021+), A6/S6 e-tron (2025+) and the VW e-Transporter
+  (2025+), each with its source. For models where it is an option (VW ID.*,
+  Audi Q4/A2, Skoda Enyaq/Elroq/Epiq/Peaq, Cupra Born/Tavascan/Raval) the flag
+  stays `not mentioned` with a note. The table was researched on 2026-12-28 from
+  price lists and press releases; A6 e-tron and e-Transporter rely on German
+  or Dutch lists. `not mentioned` does not mean absent. `TOWBAR PREPARATION`
+  is reported as `prepared`, not `yes`.
 - **`battery_kwh` in search** is often parsed from the version text (gross
   capacity); `get_car` has the dealer-entered battery data when present.
 - **`availability`** is an undocumented date field (expected availability).
