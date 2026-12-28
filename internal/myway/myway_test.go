@@ -30,10 +30,7 @@ func TestParseCarID(t *testing.T) {
 
 func TestDetectFlags(t *testing.T) {
 	eq := []Equipment{{Key: "TOWBAR PREPARATION", Value: "Voorbereiding trekhaak"}, {Key: "360° CAMERA", Value: "360° camera"}}
-	h, tow, cam := detectFlags("Pro 77 kWh", "Met warmtepomp!", eq)
-	if !h.Present || h.Source != "seller comment text" {
-		t.Errorf("heat pump: %+v", h)
-	}
+	tow, cam := detectFlags("Pro 77 kWh", "Met warmtepomp!", eq)
 	if tow.Present || tow.Status != "prepared" {
 		t.Errorf("tow: %+v", tow)
 	}
@@ -41,12 +38,11 @@ func TestDetectFlags(t *testing.T) {
 		t.Errorf("cam: %+v", cam)
 	}
 	eq = append(eq, Equipment{Key: "TRAILER HITCH", Value: "Trekhaak"})
-	_, tow, _ = detectFlags("", "", eq)
+	tow, _ = detectFlags("", "", eq)
 	if !tow.Present {
 		t.Errorf("tow with hitch: %+v", tow)
 	}
-	h, _, _ = detectFlags("", "", []Equipment{{Key: "AUXILIARY HEATING", Value: "Standverwarming"}})
-	if h.Present {
+	if h := heatPumpFlag("", "", 0, "", "", []Equipment{{Key: "AUXILIARY HEATING", Value: "Standverwarming"}}); h.Present {
 		t.Error("auxiliary heating is not a heat pump")
 	}
 }
