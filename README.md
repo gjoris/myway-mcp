@@ -4,6 +4,12 @@ Read-only MCP server (stdio) for [MyWay.be](https://www.myway.be), D'Ieteren's
 used-car platform (VW, Audi, Skoda, Cupra, Seat and other makes sold by its
 dealer network). It talks to the same GraphQL API the MyWay website uses.
 
+[![ci](https://github.com/gjoris/myway-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/gjoris/myway-mcp/actions/workflows/ci.yml)
+[![live API check](https://github.com/gjoris/myway-mcp/actions/workflows/live-check.yml/badge.svg)](https://github.com/gjoris/myway-mcp/actions/workflows/live-check.yml)
+
+Not affiliated with D'Ieteren or MyWay. Use it for personal searches and keep
+the built-in throttle.
+
 ## Tools
 
 | Tool | What it does |
@@ -17,10 +23,22 @@ Fuel keys: `electric`, `gasoline`, `diesel`, `hybrid_gasoline`, `hybrid_diesel`
 
 ## Install
 
+Download a binary for your platform from the
+[latest release](https://github.com/gjoris/myway-mcp/releases/latest), or
+install with Go:
+
 ```bash
-go build -o ~/go/bin/myway-mcp ./cmd/myway-mcp
+go install github.com/gjoris/myway-mcp/cmd/myway-mcp@latest
+```
+
+Register it with Claude Code (or any MCP client that speaks stdio):
+
+```bash
 claude mcp add --scope user myway -- ~/go/bin/myway-mcp
 ```
+
+Release binaries report their version to the client; `go install` builds
+report `dev`.
 
 Optional environment variables:
 
@@ -37,12 +55,19 @@ Optional environment variables:
   from the site is executed. Seller comments and equipment text are dealer
   input and should be treated as untrusted.
 
-## Tests
+## Development
+
+Behaviour is specified in Gherkin (`features/`) and driven with
+[godog](https://github.com/cucumber/godog) against a fake API; unit tests
+cover the rest. Coverage is held at 100% of statements:
 
 ```bash
-go test ./...                                   # offline, against a fake API
+scripts/coverage.sh                             # unit + BDD tests, 100% gate
 MYWAY_LIVE=1 go test -run TestLiveStdio -v .    # real API over stdio
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the TDD/BDD rules, commit style
+and how releases are made (tag `vX.Y.Z`, GoReleaser publishes the binaries).
 
 The live test checks the API's shape: EVs nationally and within 50 km of
 1000 Brussel, complete fields and distances, the ID.Polo model refinement,
@@ -97,3 +122,7 @@ a comment to the one that is already open.
   not searched. Client-side filters (`query`, an exact model, `sort=distance`)
   scan at most 3,000 cars (30 requests, about 35 s); beyond that the result
   is marked `truncated` with a note. Add filters to stay below it.
+
+## License
+
+[MIT](LICENSE)
