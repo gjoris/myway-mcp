@@ -211,6 +211,7 @@ func initScenario(sc *godog.ScenarioContext) {
 		return w.callWith(tool, doc)
 	})
 	sc.Step(`^the tools "([^"]*)" are listed$`, w.toolsListed)
+	sc.Step(`^the server is "([^"]*)" version "([^"]*)"$`, w.serverIs)
 	sc.Step(`^the call succeeds$`, w.succeeds)
 	sc.Step(`^the call fails with "([^"]*)"$`, w.failsWith)
 	sc.Step(`^"([^"]*)" is "([^"]*)"$`, w.pathIs)
@@ -268,6 +269,14 @@ func (w *world) toolsListed(names string) error {
 		if readOnly, ok := got[n]; !ok || !readOnly {
 			return fmt.Errorf("tool %s missing or not read-only (listed: %v)", n, got)
 		}
+	}
+	return nil
+}
+
+func (w *world) serverIs(name, version string) error {
+	info := w.session.InitializeResult().ServerInfo
+	if info.Name != name || info.Version != version {
+		return fmt.Errorf("server is %s %s, want %s %s", info.Name, info.Version, name, version)
 	}
 	return nil
 }
