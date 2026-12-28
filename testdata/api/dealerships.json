@@ -1,0 +1,6 @@
+[
+  {"id": 13225, "reference": "d-boortmeerbeek", "name": "D'Ieteren Mobility Center Boortmeerbeek", "address": "Leuvensesteenweg, 369", "postal": "3190", "city": "Boortmeerbeek", "tel": "+32 15 00 00 00", "latitude": 50.965099, "longitude": 4.57825, "vehiclesCount": 171, "group": {"key": "dieteren_mobility_company"}},
+  {"id": 13234, "reference": "d-aarschot", "name": "D'Ieteren Mobility Center Aarschot", "address": "Ter Heidelaan, 93", "postal": "3200", "city": "Aarschot", "latitude": 50.990787, "longitude": 4.813325, "vehiclesCount": 13, "group": {"key": "dieteren_mobility_company"}},
+  {"id": 900, "reference": "d-kortrijk", "name": "Garage Kortrijk", "postal": "8500", "city": "Kortrijk", "latitude": 50.8279, "longitude": 3.2649, "vehiclesCount": 4, "group": null},
+  {"id": 901, "reference": "d-nocoords", "name": "Garage Zonder Coördinaten", "postal": "1000", "city": "Brussel", "vehiclesCount": 1}
+]

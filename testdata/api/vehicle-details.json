@@ -1,0 +1,135 @@
+{
+  "11111111-1111-4111-8111-111111111111": {
+    "reference": "11111111-1111-4111-8111-111111111111",
+    "identification": "P1",
+    "url": "/nl/aanbod-tweedehandswagens/volkswagen/id.3/11111111-1111-4111-8111-111111111111/",
+    "creationDate": "2026-12-01T10:00:00+00:00",
+    "lastUpdate": "2026-12-27T10:00:00+00:00",
+    "availability": "2027-01-04",
+    "make": "VOLKSWAGEN",
+    "model": "ID.3",
+    "version": "77 kWh Pro S",
+    "firstRegistrationMonth": 7,
+    "firstRegistrationYear": 2022,
+    "mileage": 44300,
+    "kw": "150",
+    "hp": 204,
+    "fuel": "Elektrisch",
+    "gearbox": "Automaat",
+    "body": "Stadswagen",
+    "exteriorColor": "Grijs",
+    "interiorColor": "Zwart",
+    "price": 26990,
+    "sold": false,
+    "reserved": false,
+    "warranty": 1,
+    "carpass": "https://public.car-pass.be/vhr/x",
+    "images": "[\"https://img/1.jpg\",\"https://img/2.jpg\",\"https://img/3.jpg\",\"https://img/4.jpg\",\"https://img/5.jpg\",\"https://img/6.jpg\",\"https://img/7.jpg\"]",
+    "equipments": "[{\"group\":\"Comfort\",\"key\":\"TRAILER HITCH\",\"value\":\"Trekhaak\"},{\"group\":\"Veiligheid\",\"key\":\"360° CAMERA\",\"value\":\"360° camera\"}]",
+    "comments": "\"Met warmtepomp, eerste eigenaar\"",
+    "labelsV2": [
+      {
+        "key": "filter:myway_electric",
+        "name": "FILTER",
+        "description": null,
+        "warrantyData": null
+      },
+      {
+        "key": "act-2y-warranty",
+        "name": "Extra 2 Year Warranty",
+        "description": "2 jaar extra garantie",
+        "warrantyData": null
+      },
+      {
+        "key": "act-2y-warranty",
+        "name": "Extra 2 Year Warranty",
+        "description": "2 jaar extra garantie",
+        "warrantyData": null
+      },
+      {
+        "key": "battery-certificate",
+        "name": "Certified Battery",
+        "description": null,
+        "warrantyData": null
+      }
+    ],
+    "battery": {
+      "capacity": "77",
+      "remainingCapacityPercentage": "94",
+      "remainingCapacityAbsolute": "72.4",
+      "originalCapacityAbsolute": "77.0",
+      "chargingTime10to80Minutes": 30,
+      "certificateUrl": "/api/vehicle/1/battery-certificate"
+    },
+    "dealer": {
+      "name": "D'Ieteren Mobility Center Aarschot",
+      "address": "Ter Heidelaan, 93",
+      "postal": "3200",
+      "city": "Aarschot",
+      "tel": "+32 16 00 00 00",
+      "latitude": 50.990787,
+      "longitude": 4.813325
+    }
+  },
+  "22222222-2222-4222-8222-222222222222": {
+    "reference": "22222222-2222-4222-8222-222222222222",
+    "url": "/nl/aanbod-tweedehandswagens/audi/q6/22222222-2222-4222-8222-222222222222/",
+    "make": "AUDI",
+    "model": "Q6 e-tron",
+    "version": "Performance",
+    "firstRegistrationYear": 2025,
+    "price": null,
+    "mileage": null,
+    "warranty": null,
+    "carpass": null,
+    "images": "",
+    "equipments": [
+      {
+        "group": "Extra",
+        "key": "TOWBAR PREPARATION",
+        "value": "Voorbereiding trekhaak"
+      }
+    ],
+    "comments": "Netjes onderhouden",
+    "labelsV2": [
+      {
+        "key": "audi_approved_plus",
+        "name": "Audi Approved plus",
+        "description": null,
+        "warrantyData": null
+      }
+    ],
+    "battery": {
+      "capacity": null,
+      "remainingCapacityPercentage": null,
+      "remainingCapacityAbsolute": null,
+      "originalCapacityAbsolute": null,
+      "chargingTime10to80Minutes": null,
+      "certificateUrl": null
+    },
+    "dealer": {
+      "name": "Audi Zaventem",
+      "city": "Sint-Stevens-Woluwe"
+    }
+  },
+  "33333333-3333-4333-8333-333333333333": {
+    "reference": "33333333-3333-4333-8333-333333333333",
+    "url": "/nl/aanbod-tweedehandswagens/cupra/born/33333333-3333-4333-8333-333333333333/",
+    "make": "CUPRA",
+    "model": "Born",
+    "version": "58 kWh",
+    "firstRegistrationYear": 2023,
+    "price": 23990,
+    "mileage": 30000,
+    "equipments": null,
+    "images": "not json",
+    "comments": null,
+    "labelsV2": [],
+    "battery": null,
+    "dealer": {
+      "name": "Cupra Leuven",
+      "city": "Leuven"
+    }
+  },
+  "44444444-4444-4444-8444-444444444444": null
+}
